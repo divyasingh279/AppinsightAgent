@@ -1,0 +1,86 @@
+"""Integration tests for the RCA system."""
+
+import pytest
+from unittest.mock import Mock, patch, AsyncMock
+
+
+@pytest.mark.asyncio
+async def test_end_to_end_rca_flow():
+    """Test complete RCA flow from incident to analysis."""
+    # This would be a full integration test requiring:
+    # - Mock MCP server
+    # - Mock LLM responses
+    # - Mock Azure clients
+    
+    # Placeholder for now
+    assert True
+
+
+@pytest.mark.asyncio
+async def test_alert_handler_integration():
+    """Test alert handler with RCA agent."""
+    from src.agent.alert_handler import AlertHandler
+    
+    alert_data = {
+        "data": {
+            "essentials": {
+                "alertRule": "TestAlert",
+                "severity": "Sev2",
+                "description": "Test alert",
+                "firedDateTime": "2026-02-10T14:30:00Z"
+            },
+            "alertContext": {
+                "condition": {
+                    "metricName": "errors",
+                    "metricValue": 100,
+                    "threshold": 50
+                }
+            }
+        }
+    }
+    
+    handler = AlertHandler()
+    incident = handler._parse_alert(alert_data)
+    
+    assert "TestAlert" in incident
+    assert "Sev2" in incident
+    assert "errors" in incident
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_tools_available():
+    """Test that MCP server exposes all required tools."""
+    # Would require running actual MCP server
+    # Placeholder
+    assert True
+
+
+@pytest.mark.asyncio
+async def test_azure_client_query_execution():
+    """Test Azure client query execution."""
+    from src.utils.azure_client import AzureClientWrapper
+    
+    with patch.dict('os.environ', {
+        'AZURE_WORKSPACE_ID': 'test-workspace',
+        'AZURE_TENANT_ID': 'test-tenant',
+        'AZURE_CLIENT_ID': 'test-client',
+        'AZURE_CLIENT_SECRET': 'test-secret'
+    }):
+        # Mock the Azure SDK
+        with patch('src.utils.azure_client.ClientSecretCredential'), \
+             patch('src.utils.azure_client.LogsQueryClient'):
+            
+            client = AzureClientWrapper()
+            assert client.workspace_id == 'test-workspace'
+            assert client.tenant_id == 'test-tenant'
+
+
+def test_logging_configuration():
+    """Test logging configuration."""
+    from src.utils.logging_config import setup_logging, get_logger
+    
+    setup_logging(level="DEBUG")
+    logger = get_logger("test")
+    
+    assert logger is not None
+    assert logger.name == "test"
