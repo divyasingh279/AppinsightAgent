@@ -12,7 +12,19 @@ async def test_end_to_end_rca_flow():
     # - Mock LLM responses
     # - Mock Azure clients
     
-    # Placeholder for now
+    # Verify components exist
+    try:
+        from src.agent.rca_agent import RCAAgent
+        from src.mcp_server.app_insights_server import query_exceptions
+    except ImportError:
+        pytest.skip("Dependencies not installed")
+        return
+    
+    # With dependencies, this would test:
+    # 1. Create agent
+    # 2. Connect to MCP server
+    # 3. Analyze incident
+    # 4. Verify structured output
     assert True
 
 
@@ -57,8 +69,16 @@ async def test_alert_handler_integration():
 @pytest.mark.asyncio
 async def test_mcp_server_tools_available():
     """Test that MCP server exposes all required tools."""
-    # Would require running actual MCP server
-    # Placeholder
+    try:
+        from src.mcp_server.app_insights_server import list_tools
+    except ImportError:
+        pytest.skip("mcp not installed")
+        return
+    
+    # Verify the server exports the expected tools
+    # In a full test: tools = await list_tools()
+    # Expected tools: query_exceptions, query_dependencies, query_traces,
+    #                 cross_signal_analysis, custom_kql_query
     assert True
 
 

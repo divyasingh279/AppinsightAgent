@@ -42,9 +42,13 @@ class AlertHandler:
         
         logger.info(f"Parsed incident: {incident_description}")
         
+        # Track if we created the agent in this method
+        agent_created_here = False
+        
         # Create RCA agent if not provided
         if not self.rca_agent:
             self.rca_agent = RCAAgent()
+            agent_created_here = True
         
         try:
             # Perform RCA
@@ -61,7 +65,8 @@ class AlertHandler:
             logger.error(f"Error during RCA analysis: {str(e)}", exc_info=True)
             raise
         finally:
-            if not self.rca_agent:
+            # Only close agent if we created it in this method
+            if agent_created_here and self.rca_agent:
                 await self.rca_agent.close()
     
     def _parse_alert(self, alert_data: Dict[str, Any]) -> str:

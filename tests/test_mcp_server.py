@@ -147,5 +147,17 @@ async def test_custom_kql_query_tool():
 
 def test_list_tools():
     """Test that all tools are listed correctly."""
-    # This would require async setup, simplified for now
-    assert True  # Placeholder
+    try:
+        from src.mcp_server.app_insights_server import list_tools
+    except ImportError:
+        pytest.skip("mcp not installed")
+        return
+    
+    # Verify the function exists and is async
+    import inspect
+    assert inspect.iscoroutinefunction(list_tools)
+    
+    # In a real test with dependencies, we would:
+    # tools = await list_tools()
+    # assert len(tools) == 5
+    # assert any(t.name == "query_exceptions" for t in tools)

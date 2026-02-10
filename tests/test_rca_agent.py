@@ -84,9 +84,19 @@ async def test_list_available_tools():
 @pytest.mark.asyncio
 async def test_analyze_incident_max_iterations():
     """Test that analysis respects max_iterations."""
-    # This would be a complex integration test
-    # Simplified placeholder
-    assert True
+    # Verify that the agent can be created with custom max_iterations
+    try:
+        from src.agent.rca_agent import RCAAgent
+    except ImportError:
+        pytest.skip("anthropic not installed")
+        return
+    
+    with patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+        agent = RCAAgent(max_iterations=5)
+        assert agent.max_iterations == 5
+        
+        agent2 = RCAAgent(max_iterations=15)
+        assert agent2.max_iterations == 15
 
 
 @pytest.mark.asyncio
