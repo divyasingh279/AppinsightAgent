@@ -17,9 +17,16 @@ async def test_end_to_end_rca_flow():
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(
+    not pytest.importorskip("anthropic", reason="anthropic not installed"),
+    reason="anthropic not installed"
+)
 async def test_alert_handler_integration():
     """Test alert handler with RCA agent."""
-    from src.agent.alert_handler import AlertHandler
+    try:
+        from src.agent.alert_handler import AlertHandler
+    except ImportError:
+        pytest.skip("Dependencies not installed")
     
     alert_data = {
         "data": {
@@ -58,7 +65,11 @@ async def test_mcp_server_tools_available():
 @pytest.mark.asyncio
 async def test_azure_client_query_execution():
     """Test Azure client query execution."""
-    from src.utils.azure_client import AzureClientWrapper
+    try:
+        from src.utils.azure_client import AzureClientWrapper
+    except ImportError:
+        pytest.skip("Azure SDK not installed")
+        return
     
     with patch.dict('os.environ', {
         'AZURE_WORKSPACE_ID': 'test-workspace',

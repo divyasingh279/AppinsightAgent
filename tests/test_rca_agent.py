@@ -3,6 +3,9 @@
 import pytest
 from unittest.mock import Mock, patch, AsyncMock, MagicMock
 
+# Skip tests if anthropic not installed
+pytest.importorskip("anthropic", reason="anthropic not installed")
+
 
 @pytest.mark.asyncio
 async def test_rca_agent_initialization():

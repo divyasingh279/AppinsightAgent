@@ -4,6 +4,9 @@ import pytest
 import json
 from unittest.mock import Mock, patch, AsyncMock
 
+# Skip tests if mcp not installed
+pytest.importorskip("mcp", reason="mcp not installed")
+
 
 @pytest.mark.asyncio
 async def test_query_exceptions_tool():
