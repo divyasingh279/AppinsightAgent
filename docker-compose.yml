@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: appinsight-mcp-server
+    environment:
+      - AZURE_WORKSPACE_ID=${AZURE_WORKSPACE_ID}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: python -m src.mcp_server.app_insights_server
+    restart: unless-stopped
+    networks:
+      - appinsight-network
+
+  rca-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: appinsight-rca-agent
+    environment:
+      - AZURE_WORKSPACE_ID=${AZURE_WORKSPACE_ID}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: python examples/basic_analysis.py
+    depends_on:
+      - mcp-server
+    networks:
+      - appinsight-network
+
+networks:
+  appinsight-network:
+    driver: bridge
